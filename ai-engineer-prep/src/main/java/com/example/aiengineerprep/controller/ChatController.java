@@ -12,19 +12,19 @@ import org.springframework.http.MediaType;
 import reactor.core.publisher.Flux;
 
 @RestController
-class ChatController {
+public class ChatController {
 
     private final ChatClient chatClient;
     private static final Logger log = LoggerFactory.getLogger(ChatController.class);
     private static final String SYSTEM_PROMPT =
             "If you are not sure then say I do'nt know.";
 
-    ChatController(ChatClient.Builder builder) {
+    public ChatController(ChatClient.Builder builder) {
         this.chatClient = builder.build();
     }
 
     @GetMapping("/chat")
-    String chat(@RequestParam String message,@RequestParam(defaultValue = "0.7") double temperature) {
+    public String chat(@RequestParam String message,@RequestParam(defaultValue = "0.7") double temperature) {
         ChatResponse response = chatClient.prompt()
                 .system(SYSTEM_PROMPT)
                 .user(message)
@@ -36,7 +36,7 @@ class ChatController {
     }
 
     @GetMapping(value = "/chat/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    Flux<String> stream(@RequestParam String message) {
+    public Flux<String> stream(@RequestParam String message) {
         return chatClient.prompt()
                 .user(message)
                 .stream()

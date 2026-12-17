@@ -28,3 +28,6 @@
 - **Built:** Spring Boot chat service on a local Ollama model with system prompt, temperature, token logging, streaming, and a 503 error handler.
 - **Surprised me:** <your own answer, for example how the model ignored my 3-sentence rule under injection, or the retry hang>
 - **Tomorrow's first step:** define a Java record `Summary(String title, List<String> bulletPoints, String sentiment)`.
+
+Exp 1 (short input): "I liked the product." failed all 3 attempts (<cause from log>). Fix: validate input length before calling the model and return 400.
+Exp 2 (long input, 1000+ lines): request exceeded the 180s client timeout; the server later logged success on attempt 2, so the response was lost. The 4096-token context was likely exceeded, so the input was probably truncated. Mitigations: input size cap, chunked/map-reduce summarization, async jobs, caps on retries for large inputs.
