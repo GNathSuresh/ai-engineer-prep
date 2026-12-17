@@ -31,3 +31,29 @@
 
 Exp 1 (short input): "I liked the product." failed all 3 attempts (<cause from log>). Fix: validate input length before calling the model and return 400.
 Exp 2 (long input, 1000+ lines): request exceeded the 180s client timeout; the server later logged success on attempt 2, so the response was lost. The 4096-token context was likely exceeded, so the input was probably truncated. Mitigations: input size cap, chunked/map-reduce summarization, async jobs, caps on retries for large inputs.
+
+Day 3 :-
+Embeddings :- Embeddings are vector(list of numbers) that capture a text's meaning. similar meanings give closer numbers.
+Cosine similarity:- Compares directions of two vectors. Higher Cosine similarity means closer in the meaning.
+Chunking: splitting documents into pieces sized for retrieval.
+Top-k and similarity threshold: how many results to return, and the minimum score you'll accept.
+
+Meanings vs KeyWords
+curl.exe "http://localhost:8080/search?q=How+much+time+off+do+I+get" 
+With TopK as 3
+This returned reference of vacation including PTO
+Comp off's for off duty work and Parental leave as well  
+With TopK as 1
+This returned reference of vacation including PTO
+With TopK being above 4 the result started losing relevance.
+Irrelevant query: q=What+is+the+capital+of+France. It still returns something, because vector search always finds the nearest chunks. Note the scores, then add threshold=0.5 (adjust based on your scores). This is why RAG needs a threshold and an "I don't know" path.
+
+With chunk being sentence
+PS C:\Users\gopin> curl.exe "http://localhost:8080/search?q=Can+I+Work+From+Home"
+[{"metadata":{"chunk":2,"source":"policies.txt","strategy":"sentence","distance":0.3791746086127552},"score":0.6208253913872448,"text":"Remote work is allowed up to three days per week with manager approval."},{"metadata":{"chunk":3,"source":"policies.txt","strategy":"sentence","distance":0.492803649186517},"score":0.507196350813483,"text":"Employees must be reachable during core hours, 10 AM to 3 PM."},{"metadata":{"chunk":9,"source":"policies.txt","strategy":"sentence","distance":0.5219835056055994},"score":0.47801649439440064,"text":"Employees who work on-call receive a stipend of 150 dollars per week and a day of compensatory time off after a weekend shift."}]
+
+With chunk being paragraph
+PS C:\Users\gopin> curl.exe "http://localhost:8080/search?q=Can+I+Work+From+Home"
+[{"text":"Remote work is allowed up to three days per week with manager approval. Employees must be reachable during core hours, 10 AM to 3 PM.","metadata":{"chunk":1,"source":"policies.txt","strategy":"paragraph","distance":0.358285531639864},"score":0.641714468360136},{"text":"Employees who work on-call receive a stipend of 150 dollars per week and a day of compensatory time off after a weekend shift.","metadata":{"chunk":5,"source":"policies.txt","strategy":"paragraph","distance":0.5219835056055994},"score":0.47801649439440064},{"text":"Employees receive 20 days of paid vacation per year. Unused days can be carried over to the next year, up to a maximum of 5 days.","metadata":{"chunk":0,"source":"policies.txt","strategy":"paragraph","distance":0.5594885278357549},"score":0.44051147216424513}]
+
+The more chunks , the data retrieved was more accurate
