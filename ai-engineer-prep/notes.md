@@ -57,3 +57,11 @@ PS C:\Users\gopin> curl.exe "http://localhost:8080/search?q=Can+I+Work+From+Home
 [{"text":"Remote work is allowed up to three days per week with manager approval. Employees must be reachable during core hours, 10 AM to 3 PM.","metadata":{"chunk":1,"source":"policies.txt","strategy":"paragraph","distance":0.358285531639864},"score":0.641714468360136},{"text":"Employees who work on-call receive a stipend of 150 dollars per week and a day of compensatory time off after a weekend shift.","metadata":{"chunk":5,"source":"policies.txt","strategy":"paragraph","distance":0.5219835056055994},"score":0.47801649439440064},{"text":"Employees receive 20 days of paid vacation per year. Unused days can be carried over to the next year, up to a maximum of 5 days.","metadata":{"chunk":0,"source":"policies.txt","strategy":"paragraph","distance":0.5594885278357549},"score":0.44051147216424513}]
 
 The more chunks , the data retrieved was more accurate
+
+** Try chunking information which makes more sense to a given context, and provide header metadata infromation while storing for retrieval
+
+Day 4 (My Own notes)
+RAG(Retrieve, Augment and Generate)
+Retrieve -> Retrieve the relevant chunks of data from the vector store(practise from in memory but production from pgvector)
+Augment -> The retrieved chunks of information are used as prompt for a context, where we would define how the model will use them
+Generate -> Model Genrates the answer based on the context 

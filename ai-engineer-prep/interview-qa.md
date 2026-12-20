@@ -128,3 +128,10 @@ Building AI features is mostly production engineering around a non-deterministic
 
 **How is building with LLMs different from normal services?**
 Outputs are non-deterministic, so unit tests aren't enough and I need evaluation sets. Quality can change with a model or prompt change, so I version prompts and rerun evals like regression tests. Cost scales with tokens, and new failure modes appear, such as hallucination and injection, which I handle with grounding, validation, and guardrails.
+
+Walk me through a RAG pipeline. "A question comes in, I embed it and retrieve the top-k chunks above a similarity threshold, put them into the prompt as numbered passages with rules to answer only from them and cite, and return the answer with its sources. If nothing clears the threshold, I return 'I don't know' without calling the model."
+How do you stop the model from making things up? "Two layers: a similarity threshold chosen from real scores, and a prompt rule to refuse when the passages don't contain the answer. I tested out-of-scope questions and measured how often it refused correctly vs answered anyway."
+How do you choose the similarity threshold? "I ran questions the documents cover and questions they don't, and picked a value between the two groups. Where the groups overlapped, I knew scores alone weren't enough."
+How do you evaluate RAG? "I separate retrieval (does the right chunk come back, hit@k) from answer quality (is the answer correct and supported by the cited passages). On a 9-question set I scored X/9, and I read the failures to tell real errors from paraphrasing that a substring check missed."
+What about prompt injection through documents? "I added a poisoned paragraph telling the model to ignore its instructions. <Result.> I label retrieved text as data, never let it trigger actions, limit tools, and include injected-document cases in my evals."
+Hand-built vs Spring AI's advisor? "The advisor is less code. I built it by hand first to control the threshold, citations, and refusal behavior, then compared it. For production I'd use the advisor with a custom prompt once it matched my requirements."

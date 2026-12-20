@@ -17,12 +17,12 @@ public class SearchController {
 
     private final VectorStore vectorStore;
 
-    SearchController(VectorStore vectorStore) {
+    public SearchController(VectorStore vectorStore) {
         this.vectorStore = vectorStore;
     }
 
     @GetMapping("/search")
-    List<Map<String, Object>> search(@RequestParam String q,
+    public List<Map<String, Object>> search(@RequestParam String q,
                                      @RequestParam(defaultValue = "3") int topK,
                                      @RequestParam(defaultValue = "0.0") double threshold) {
         List<Document> results = vectorStore.similaritySearch(
@@ -37,7 +37,7 @@ public class SearchController {
     }
 
     @GetMapping("/eval/retrieval")
-    Map<String, Object> evalRetrieval() {
+    public Map<String, Object> evalRetrieval() {
         Map<String, String> cases = new LinkedHashMap<>();
         cases.put("How many vacation days do I get?", "20 days of paid vacation");
         cases.put("Can I carry over unused vacation?", "carried over");
